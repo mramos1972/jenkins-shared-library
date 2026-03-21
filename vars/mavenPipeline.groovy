@@ -108,31 +108,30 @@ EOF
       }
 
       // ── 4. SonarQube ────────────────────────────────────────────────────
-      stage('SonarQube analysis') {
-        options { timeout(time: 10, unit: 'MINUTES') }
-        steps {
-           script {
-            def skipTests = params.SKIP_TESTS != null ? params.SKIP_TESTS : true
-            withCredentials([string(
-            credentialsId: 'Token-sonar',
-            variable: 'SONAR_TOKEN'
-          )]) {
-            sh """#!/bin/bash
-              set -e
-              mvn -s "\${MAVEN_SETTINGS}" \\
-                  -DskipTests=\${params.SKIP_TESTS} \\
-                  sonar:sonar \\
-                  -Dsonar.host.url=http://sonarqube:9000 \\
-                  -Dsonar.token=\$SONAR_TOKEN \\
-                  -Dsonar.projectKey=${sonarKey} \\
-                  -Dsonar.projectName=${sonarKey}
-            """
-             }
-
-          }
-
-        }
+// ── 4. SonarQube ────────────────────────────────────────────────────
+stage('SonarQube analysis') {
+  options { timeout(time: 10, unit: 'MINUTES') }
+  steps {
+    script {
+      def skipTests = params.SKIP_TESTS != null ? params.SKIP_TESTS : true
+      withCredentials([string(
+        credentialsId: 'Token-sonar',
+        variable: 'SONAR_TOKEN'
+      )]) {
+        sh """#!/bin/bash
+          set -e
+          mvn -s "\${MAVEN_SETTINGS}" \
+              -DskipTests=${skipTests} \
+              sonar:sonar \
+              -Dsonar.host.url=http://sonarqube:9000 \
+              -Dsonar.token=\$SONAR_TOKEN \
+              -Dsonar.projectKey=${sonarKey} \
+              -Dsonar.projectName=${sonarKey}
+        """
       }
+    }
+  }
+}
 
       // ── 5. Build imagen Docker ──────────────────────────────────────────
       stage('Build image (Docker)') {
