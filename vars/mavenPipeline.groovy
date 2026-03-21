@@ -92,7 +92,7 @@ EOF
       // ── 3. Build Maven ──────────────────────────────────────────────────
       stage('Build (Maven)') {
         steps {
-          sh """
+          sh """#!/bin/bash
             set -e
             mvn -s "\${MAVEN_SETTINGS}" \\
                 -DskipTests=\${params.SKIP_TESTS} \\
@@ -111,7 +111,7 @@ EOF
             credentialsId: 'Token-sonar',
             variable: 'SONAR_TOKEN'
           )]) {
-            sh """
+            sh """#!/bin/bash
               set -e
               mvn -s "\${MAVEN_SETTINGS}" \\
                   -DskipTests=\${params.SKIP_TESTS} \\
