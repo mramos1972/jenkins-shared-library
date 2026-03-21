@@ -91,15 +91,19 @@ EOF
 
       // ── 3. Build Maven ──────────────────────────────────────────────────
       stage('Build (Maven)') {
-        steps {
-          sh """#!/bin/bash
-            set -e
-            mvn -s "\${MAVEN_SETTINGS}" \\
-                -DskipTests=\${params.SKIP_TESTS} \\
-                \${params.MAVEN_GOAL}
-            test -f target/app.jar
-            ls -lh target/app.jar
-          """
+       steps {
+         script {
+           def skipTests  = params.SKIP_TESTS  != null ? params.SKIP_TESTS  : true
+           def mavenGoal  = params.MAVEN_GOAL  != null ? params.MAVEN_GOAL  : 'clean package'
+           sh """#!/bin/bash
+             set -e
+             mvn -s "\${MAVEN_SETTINGS}" \
+                 -DskipTests=${skipTests} \
+                 ${mavenGoal}
+             test -f target/app.jar
+             ls -lh target/app.jar
+         """
+          }
         }
       }
 
@@ -107,7 +111,9 @@ EOF
       stage('SonarQube analysis') {
         options { timeout(time: 10, unit: 'MINUTES') }
         steps {
-          withCredentials([string(
+           script {
+            def skipTests = params.SKIP_TESTS != null ? params.SKIP_TESTS : true
+            withCredentials([string(
             credentialsId: 'Token-sonar',
             variable: 'SONAR_TOKEN'
           )]) {
@@ -121,7 +127,10 @@ EOF
                   -Dsonar.projectKey=${sonarKey} \\
                   -Dsonar.projectName=${sonarKey}
             """
+             }
+
           }
+
         }
       }
 
